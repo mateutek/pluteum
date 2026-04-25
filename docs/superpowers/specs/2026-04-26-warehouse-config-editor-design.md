@@ -126,7 +126,15 @@ Each `RackConfig` defines world-space position directly (`x/y` in metres map 1:1
 
 ## Database Client
 
-Use **Prisma** as the ORM. Add `prisma/schema.prisma` with a single `Warehouse` model mapping to the table above. `config` field typed as `Json`. Run `prisma migrate dev` for local dev, `prisma migrate deploy` in CI.
+Use **Prisma** as the ORM. Add `prisma/schema.prisma` with a single `Warehouse` model mapping to the table above. `config` field typed as `Json`.
+
+Two database targets:
+- **Local dev:** SQLite (`DATABASE_URL="file:./dev.db"`). Prisma supports SQLite natively; `Json` fields stored as text.
+- **Production:** Postgres (`DATABASE_URL="postgresql://..."`).
+
+Prisma schema uses `provider = env("DB_PROVIDER")` pattern — or maintain two schema files (`schema.sqlite.prisma`, `schema.postgres.prisma`) and switch via a `package.json` script. Simpler: single schema, `datasource db { provider = "sqlite" }` for dev, swap to `"postgresql"` for prod via env-driven postinstall or documented manual step.
+
+Run `prisma migrate dev` locally (SQLite), `prisma migrate deploy` in CI/prod (Postgres).
 
 ---
 
