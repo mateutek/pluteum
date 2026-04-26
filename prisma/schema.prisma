@@ -1,0 +1,15 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Warehouse {
+  id        String   @id @default(uuid())
+  name      String
+  config    String   @default("{\"racks\":[]}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

@@ -1,19 +1,7 @@
 import { atom } from 'jotai'
+import type { ShelfItem, RackConfig } from '@/types/warehouse'
 
-export interface ShelfItem {
-  id: string
-  name: string        // e.g. "1.2.3.4"
-  row: number
-  rack: number
-  shelf: number
-  spot: number
-  category: string
-  modelUrl?: string
-  position: [number, number, number]
-  ean?: string
-  sku?: string
-  isbn?: string
-}
+export type { ShelfItem }
 
 export const itemsAtom = atom<ShelfItem[]>([])
 export const selectedItemIdAtom = atom<string | null>(null)
@@ -39,3 +27,6 @@ export const toggleCategoryAtom = atom(null, (get, set, cat: string) => {
   const cats = get(activeCategoriesAtom)
   set(activeCategoriesAtom, cats.includes(cat) ? cats.filter((c) => c !== cat) : [...cats, cat])
 })
+
+export const warehouseConfigAtom = atom<RackConfig[]>([])
+export const activeWarehouseIdAtom = atom<string | null>(null)
