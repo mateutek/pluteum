@@ -1,7 +1,37 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npx create-next-app@latest *)"
+      "Bash(npx create-next-app@latest *)",
+      "Bash(npx shadcn@latest *)",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(npm uninstall *)",
+      "Bash(xargs ls *)",
+      "Read(//Users/mateutek/.claude/**)",
+      "Read(//Users/mateutek/.config/claude/**)",
+      "Bash(npx tsc *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "mcp__plugin_context-mode_context-mode__ctx_batch_execute",
+      "Bash(node *)",
+      "Bash(npm test *)",
+      "Bash(cp -r /Users/mateutek/work/www/shelf3d/stores /Users/mateutek/work/www/shelf3d/.worktrees/warehouse-config/)",
+      "Bash(cp -r /Users/mateutek/work/www/shelf3d/components /Users/mateutek/work/www/shelf3d/.worktrees/warehouse-config/)",
+      "Bash(cp -r /Users/mateutek/work/www/shelf3d/hooks /Users/mateutek/work/www/shelf3d/.worktrees/warehouse-config/)",
+      "Bash(brew install *)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/post-tool-call.py"
+          }
+        ]
+      }
     ]
   }
 }
