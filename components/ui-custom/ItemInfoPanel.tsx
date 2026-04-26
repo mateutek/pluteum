@@ -20,9 +20,9 @@ function ItemFields({ item }: { item: ShelfItem }) {
         <span className="text-xs font-mono font-semibold text-slate-700 dark:text-slate-200">{item.name}</span>
       </div>
       <div className="flex items-center justify-between">
-        <span className="text-xs text-slate-500 dark:text-slate-400">Row · Rack · Shelf · Spot</span>
+        <span className="text-xs text-slate-500 dark:text-slate-400">Rack · Shelf · Spot</span>
         <span className="text-xs font-mono text-slate-600 dark:text-slate-300">
-          {item.row} · {item.rack} · {item.shelf} · {item.spot}
+          {item.rackLabel} · {item.shelf} · {item.spot}
         </span>
       </div>
       <div className="flex items-center justify-between">
