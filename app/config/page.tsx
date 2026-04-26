@@ -21,13 +21,17 @@ export default function ConfigPage() {
   const dirty = name !== savedName || JSON.stringify(racks) !== JSON.stringify(savedRacks)
 
   async function loadWarehouses() {
-    const list = await fetch('/api/warehouses').then(r => r.json())
+    const res = await fetch('/api/warehouses')
+    if (!res.ok) throw new Error(`Failed to load warehouses: ${res.status}`)
+    const list = await res.json()
     setWarehouses(list)
     return list as Pick<Warehouse, 'id' | 'name'>[]
   }
 
   async function loadWarehouse(id: string) {
-    const data: Warehouse = await fetch(`/api/warehouses/${id}`).then(r => r.json())
+    const res = await fetch(`/api/warehouses/${id}`)
+    if (!res.ok) throw new Error(`Failed to load warehouse: ${res.status}`)
+    const data: Warehouse = await res.json()
     setActiveId(id)
     setName(data.name)
     setRacks(data.config.racks)
@@ -41,8 +45,8 @@ export default function ConfigPage() {
       if (!list.length) return
       const stored = localStorage.getItem(STORAGE_KEY)
       const id = list.find(w => w.id === stored)?.id ?? list[0].id
-      loadWarehouse(id)
-    })
+      return loadWarehouse(id)
+    }).catch(err => console.error('[ConfigPage] Failed to load on mount:', err))
   }, [])
 
   async function handleSave() {
@@ -65,6 +69,7 @@ export default function ConfigPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: newName }),
     })
+    if (!res.ok) throw new Error(`Failed to create warehouse: ${res.status}`)
     const created: Warehouse = await res.json()
     await loadWarehouses()
     await loadWarehouse(created.id)
