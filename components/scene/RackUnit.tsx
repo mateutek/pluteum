@@ -1,14 +1,12 @@
 'use client'
 
+import { useMemo } from 'react'
 import { Text, Box, Cylinder, Billboard } from '@react-three/drei'
 import * as THREE from 'three'
 
 const LEVEL_SPACING = 1.0
 const BOARD_H = 0.05
 const UPRIGHT_R = 0.03
-
-const metalMat = new THREE.MeshStandardMaterial({ color: '#6b7280', roughness: 0.4, metalness: 0.85 })
-const boardMat = new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.6, metalness: 0.5 })
 
 interface RackUnitProps {
   label: string
@@ -18,6 +16,8 @@ interface RackUnitProps {
 }
 
 export function RackUnit({ label, width, depth, shelves }: RackUnitProps) {
+  const metalMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#6b7280', roughness: 0.4, metalness: 0.85 }), [])
+  const boardMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.6, metalness: 0.5 }), [])
   const totalHeight = shelves * LEVEL_SPACING
   const uprightXs = [-width / 2, -width / 4, 0, width / 4, width / 2]
   const uprightZs = [-depth / 2, depth / 2]
@@ -37,7 +37,7 @@ export function RackUnit({ label, width, depth, shelves }: RackUnitProps) {
 
       {Array.from({ length: shelves }).map((_, i) => (
         <Box
-          key={i}
+          key={`shelf-${i}`}
           args={[width, BOARD_H, depth]}
           position={[0, i * LEVEL_SPACING, 0]}
           material={boardMat}
