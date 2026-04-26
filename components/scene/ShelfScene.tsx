@@ -1,12 +1,11 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
-import { useAtomValue, useSetAtom } from 'jotai'
+import { useEffect, useMemo, useRef } from 'react'
+import { useAtom, useAtomValue } from 'jotai'
 import { useTheme } from 'next-themes'
 import { useFrame } from '@react-three/fiber'
 import { ContactShadows, Grid, Environment } from '@react-three/drei'
 import * as THREE from 'three'
-import { useMemo } from 'react'
 import { RackUnit } from './RackUnit'
 import { ShelfItem } from './ShelfItem'
 import { itemsAtom, selectedItemIdAtom, warehouseConfigAtom, filteredItemsAtom } from '@/stores/atoms'
@@ -45,10 +44,9 @@ function FloorArrow({ x, z, rotZ }: { x: number; z: number; rotZ: number }) {
 }
 
 export function ShelfScene() {
-  const setItems = useSetAtom(itemsAtom)
+  const [allItems, setItems] = useAtom(itemsAtom)
   const racks = useAtomValue(warehouseConfigAtom)
   const filteredItems = useAtomValue(filteredItemsAtom)
-  const allItems = useAtomValue(itemsAtom)
   const selectedItemId = useAtomValue(selectedItemIdAtom)
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme === 'dark'
@@ -58,8 +56,14 @@ export function ShelfScene() {
     setItems(buildItemsFromConfig(racks))
   }, [racks, setItems])
 
-  const selectedItem = allItems.find(i => i.id === selectedItemId) ?? null
-  const selectedRack = selectedItem ? racks.find(r => r.id === selectedItem.rackId) ?? null : null
+  const selectedItem = useMemo(
+    () => allItems.find(i => i.id === selectedItemId) ?? null,
+    [allItems, selectedItemId]
+  )
+  const selectedRack = useMemo(
+    () => selectedItem ? racks.find(r => r.id === selectedItem.rackId) ?? null : null,
+    [racks, selectedItem]
+  )
 
   return (
     <>
