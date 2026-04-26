@@ -3,6 +3,13 @@ import type { RackConfig, ShelfItem } from '@/types/warehouse'
 const LEVEL_SPACING = 1.0
 const ITEM_Y_OFFSET = 0.30
 const SPOT_SPACING = 0.64
+const CATEGORIES = ['ELEC', 'FOOD', 'TOOL', 'HW', 'CHEM']
+
+function hashCat(rackLabel: string, s: number, p: number): string {
+  let h = 0
+  for (let i = 0; i < rackLabel.length; i++) h = (h * 31 + rackLabel.charCodeAt(i)) | 0
+  return CATEGORIES[Math.abs(h + s * 7 + p * 13) % CATEGORIES.length]
+}
 
 export function buildItemsFromConfig(racks: RackConfig[]): ShelfItem[] {
   const items: ShelfItem[] = []
@@ -22,7 +29,7 @@ export function buildItemsFromConfig(racks: RackConfig[]): ShelfItem[] {
           rackLabel: rack.label,
           shelf: s + 1,
           spot: p + 1,
-          category: 'ELEC',
+          category: hashCat(rack.label, s, p),
           position: [worldX, localY, worldZ],
         })
       }

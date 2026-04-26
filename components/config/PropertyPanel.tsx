@@ -1,5 +1,6 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import type { RackConfig } from '@/types/warehouse'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -33,6 +34,11 @@ function Field({ label, value, onChange, type = 'text', step }: {
 }
 
 export function PropertyPanel({ rack, onChange, onDelete }: PropertyPanelProps) {
+  const [degInput, setDegInput] = useState('')
+  useEffect(() => {
+    if (rack) setDegInput(String((rack.rotation * 180) / Math.PI))
+  }, [rack?.id])
+
   if (!rack) {
     return (
       <aside className="w-64 shrink-0 border-l border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
@@ -44,8 +50,6 @@ export function PropertyPanel({ rack, onChange, onDelete }: PropertyPanelProps) 
   function update(partial: Partial<RackConfig>) {
     onChange({ ...rack!, ...partial })
   }
-
-  const degStr = ((rack.rotation * 180) / Math.PI).toFixed(1)
 
   return (
     <aside className="w-64 shrink-0 border-l border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 flex flex-col gap-3 overflow-y-auto">
@@ -61,8 +65,12 @@ export function PropertyPanel({ rack, onChange, onDelete }: PropertyPanelProps) 
 
       <Field
         label="Rotation (°)"
-        value={degStr}
-        onChange={v => update({ rotation: ((parseFloat(v) || 0) * Math.PI) / 180 })}
+        value={degInput}
+        onChange={v => {
+          setDegInput(v)
+          const n = parseFloat(v)
+          if (!isNaN(n)) update({ rotation: (n * Math.PI) / 180 })
+        }}
         type="number"
         step="1"
       />

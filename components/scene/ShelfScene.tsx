@@ -11,6 +11,49 @@ import { ShelfItem } from './ShelfItem'
 import { itemsAtom, selectedItemIdAtom, warehouseConfigAtom, filteredItemsAtom } from '@/stores/atoms'
 import { buildItemsFromConfig } from '@/lib/buildItemsFromConfig'
 
+function BillboardRackArrow({ x, y, z, rackX, rackZ }: { x: number; y: number; z: number; rackX: number; rackZ: number }) {
+  const groupRef = useRef<THREE.Group>(null)
+  const matRef  = useRef<THREE.MeshBasicMaterial>(null)
+
+  const shape = useMemo(() => {
+    const s = new THREE.Shape()
+    s.moveTo(0, 0.55)
+    s.lineTo(0.38, 0.12)
+    s.lineTo(0.18, 0.12)
+    s.lineTo(0.18, -0.55)
+    s.lineTo(-0.18, -0.55)
+    s.lineTo(-0.18, 0.12)
+    s.lineTo(-0.38, 0.12)
+    s.closePath()
+    return s
+  }, [])
+
+  useFrame(({ camera, clock }) => {
+    if (matRef.current) {
+      matRef.current.opacity = 0.4 + Math.abs(Math.sin(clock.getElapsedTime() * 2.5)) * 0.6
+    }
+    if (!groupRef.current) return
+    // Billboard: align group axes with camera axes
+    groupRef.current.quaternion.copy(camera.quaternion)
+    // Project rack direction onto camera plane (local XY after billboard)
+    const camRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion)
+    const camUp    = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion)
+    const toRack   = new THREE.Vector3(rackX - x, 0, rackZ - z)
+    const angle    = Math.atan2(toRack.dot(camRight), toRack.dot(camUp)) + Math.PI
+    const q        = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), angle)
+    groupRef.current.quaternion.multiply(q)
+  })
+
+  return (
+    <group ref={groupRef} position={[x, y, z]}>
+      <mesh>
+        <shapeGeometry args={[shape]} />
+        <meshBasicMaterial ref={matRef} color="#eab308" transparent opacity={1} depthWrite={false} side={THREE.DoubleSide} />
+      </mesh>
+    </group>
+  )
+}
+
 function FloorArrow({ x, z, rotZ }: { x: number; z: number; rotZ: number }) {
   const matRef = useRef<THREE.MeshBasicMaterial>(null)
 
@@ -86,12 +129,26 @@ export function ShelfScene() {
         </group>
       ))}
 
-      {selectedRack && (
-        <>
-          <FloorArrow x={selectedRack.x} z={selectedRack.y - selectedRack.width / 2 - 0.55} rotZ={Math.PI} />
-          <FloorArrow x={selectedRack.x} z={selectedRack.y + selectedRack.width / 2 + 0.55} rotZ={0} />
-        </>
-      )}
+      {selectedRack && selectedItem && (() => {
+        const aisleX = selectedRack.x + Math.sign(Math.sin(selectedRack.rotation)) * (selectedRack.depth / 2 + 0.75)
+        const corridorRacks = racks.filter(r => {
+          const rAisleX = r.x + Math.sign(Math.sin(r.rotation)) * (r.depth / 2 + 0.75)
+          return Math.abs(rAisleX - aisleX) < 0.5
+        })
+        const rowFront = Math.max(...corridorRacks.map(r => r.y + r.width / 2)) + 0.55
+        const rowBack  = Math.min(...corridorRacks.map(r => r.y - r.width / 2)) - 0.55
+        const shelfY   = selectedItem.position[1]
+        return (
+          <>
+            <FloorArrow x={aisleX} z={rowFront} rotZ={0} />
+            <FloorArrow x={aisleX} z={rowBack}  rotZ={Math.PI} />
+            <BillboardRackArrow
+              x={aisleX} y={shelfY} z={selectedRack.y}
+              rackX={selectedRack.x} rackZ={selectedRack.y}
+            />
+          </>
+        )
+      })()}
 
       {filteredItems.map((item) => (
         <ShelfItem key={item.id} item={item} />

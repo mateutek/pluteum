@@ -6,11 +6,19 @@ import type { RackConfig } from '@/types/warehouse'
 import { RackRect } from './RackRect'
 import { Button } from '@/components/ui/button'
 
-const SNAP = 0.5
+const SNAP = 0.1
 const PPM  = 40
 
 function snap(v: number) {
   return Math.round(v / SNAP) * SNAP
+}
+
+function gridSpacing(scale: number): number {
+  const target = 40 / (PPM * scale)
+  const pow = Math.floor(Math.log10(target))
+  const frac = target / Math.pow(10, pow)
+  const nice = frac < 1.5 ? 1 : frac < 3.5 ? 2 : frac < 7.5 ? 5 : 10
+  return nice * Math.pow(10, pow)
 }
 
 interface FloorPlanEditorProps {
@@ -88,14 +96,22 @@ export function FloorPlanEditor({ racks, selectedId, onSelect, onChange }: Floor
         style={{ cursor: 'default' }}
       >
         <defs>
-          <pattern id="grid-minor" width={SNAP * PPM} height={SNAP * PPM} patternUnits="userSpaceOnUse"
-            x={0} y={0} patternTransform={`translate(${pan.x},${pan.y}) scale(${scale})`}>
-            <path d={`M ${SNAP * PPM} 0 L 0 0 0 ${SNAP * PPM}`} fill="none" stroke="#cbd5e1" strokeWidth="0.5" />
-          </pattern>
-          <pattern id="grid-major" width={SNAP * PPM * 4} height={SNAP * PPM * 4} patternUnits="userSpaceOnUse"
-            x={0} y={0} patternTransform={`translate(${pan.x},${pan.y}) scale(${scale})`}>
-            <path d={`M ${SNAP * PPM * 4} 0 L 0 0 0 ${SNAP * PPM * 4}`} fill="none" stroke="#94a3b8" strokeWidth="1" />
-          </pattern>
+          {(() => {
+            const minor = gridSpacing(scale) * PPM
+            const major = minor * 5
+            return (
+              <>
+                <pattern id="grid-minor" width={minor} height={minor} patternUnits="userSpaceOnUse"
+                  x={0} y={0} patternTransform={`translate(${pan.x},${pan.y}) scale(${scale})`}>
+                  <path d={`M ${minor} 0 L 0 0 0 ${minor}`} fill="none" stroke="#cbd5e1" strokeWidth="0.5" />
+                </pattern>
+                <pattern id="grid-major" width={major} height={major} patternUnits="userSpaceOnUse"
+                  x={0} y={0} patternTransform={`translate(${pan.x},${pan.y}) scale(${scale})`}>
+                  <path d={`M ${major} 0 L 0 0 0 ${major}`} fill="none" stroke="#94a3b8" strokeWidth="1" />
+                </pattern>
+              </>
+            )
+          })()}
         </defs>
         <rect width="100%" height="100%" fill="url(#grid-minor)" />
         <rect width="100%" height="100%" fill="url(#grid-major)" />

@@ -40,7 +40,6 @@ export function RackRect({ rack, selected, scale, onSelect, onDragEnd, onRotateE
       if (!dragStart.current) return
       const dx = (ev.clientX - dragStart.current.mx) / (PPM * scale)
       const dy = (ev.clientY - dragStart.current.my) / (PPM * scale)
-      dragStart.current = { mx: ev.clientX, my: ev.clientY }
       onDragEnd(dx, dy)
     }
 
