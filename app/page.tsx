@@ -4,11 +4,13 @@ import { ThemeToggle } from '@/components/ui-custom/ThemeToggle'
 import { FilterPanel } from '@/components/ui-custom/FilterPanel'
 import { CameraHUD } from '@/components/ui-custom/CameraHUD'
 import { UrlSync } from '@/components/UrlSync'
+import { WarehouseLoader } from '@/components/WarehouseLoader'
 
 export default function Home() {
   return (
     <div className="flex w-full h-screen overflow-hidden bg-slate-100 dark:bg-slate-900">
       <UrlSync />
+      <WarehouseLoader />
       <FilterPanel />
       <div className="relative flex-1">
         <ShelfCanvasLoader />
