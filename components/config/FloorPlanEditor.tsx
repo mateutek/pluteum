@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { v4 as uuid } from 'uuid'
 import type { RackConfig } from '@/types/warehouse'
 import { RackRect } from './RackRect'
@@ -26,6 +26,17 @@ export function FloorPlanEditor({ racks, selectedId, onSelect, onChange }: Floor
   const [scale, setScale] = useState(1)
   const panStart = useRef<{ mx: number; my: number; px: number; py: number } | null>(null)
 
+  useEffect(() => {
+    const el = svgRef.current
+    if (!el) return
+    const handler = (e: WheelEvent) => {
+      e.preventDefault()
+      setScale(s => Math.min(3, Math.max(0.2, s - e.deltaY * 0.001)))
+    }
+    el.addEventListener('wheel', handler, { passive: false })
+    return () => el.removeEventListener('wheel', handler)
+  }, [])
+
   function handleSvgMouseDown(e: React.MouseEvent) {
     if (e.button !== 0) return
     panStart.current = { mx: e.clientX, my: e.clientY, px: pan.x, py: pan.y }
@@ -45,11 +56,6 @@ export function FloorPlanEditor({ racks, selectedId, onSelect, onChange }: Floor
     }
     window.addEventListener('mousemove', onMove)
     window.addEventListener('mouseup', onUp)
-  }
-
-  function handleWheel(e: React.WheelEvent) {
-    e.preventDefault()
-    setScale(s => Math.min(3, Math.max(0.2, s - e.deltaY * 0.001)))
   }
 
   function updateRack(id: string, partial: Partial<RackConfig>) {
@@ -79,16 +85,15 @@ export function FloorPlanEditor({ racks, selectedId, onSelect, onChange }: Floor
         ref={svgRef}
         className="w-full h-full"
         onMouseDown={handleSvgMouseDown}
-        onWheel={handleWheel}
         style={{ cursor: 'default' }}
       >
         <defs>
           <pattern id="grid-minor" width={SNAP * PPM} height={SNAP * PPM} patternUnits="userSpaceOnUse"
-            x={pan.x} y={pan.y} patternTransform={`scale(${scale})`}>
+            x={0} y={0} patternTransform={`translate(${pan.x},${pan.y}) scale(${scale})`}>
             <path d={`M ${SNAP * PPM} 0 L 0 0 0 ${SNAP * PPM}`} fill="none" stroke="#cbd5e1" strokeWidth="0.5" />
           </pattern>
           <pattern id="grid-major" width={SNAP * PPM * 4} height={SNAP * PPM * 4} patternUnits="userSpaceOnUse"
-            x={pan.x} y={pan.y} patternTransform={`scale(${scale})`}>
+            x={0} y={0} patternTransform={`translate(${pan.x},${pan.y}) scale(${scale})`}>
             <path d={`M ${SNAP * PPM * 4} 0 L 0 0 0 ${SNAP * PPM * 4}`} fill="none" stroke="#94a3b8" strokeWidth="1" />
           </pattern>
         </defs>
@@ -96,8 +101,8 @@ export function FloorPlanEditor({ racks, selectedId, onSelect, onChange }: Floor
         <rect width="100%" height="100%" fill="url(#grid-major)" />
 
         <g transform={`translate(${pan.x},${pan.y}) scale(${scale})`}>
-          <line x1={-10} y1={0} x2={10} y2={0} stroke="#ef4444" strokeWidth={1} />
-          <line x1={0} y1={-10} x2={0} y2={10} stroke="#ef4444" strokeWidth={1} />
+          <line x1={-10} y1={0} x2={10} y2={0} stroke="#ef4444" strokeWidth={1 / scale} />
+          <line x1={0} y1={-10} x2={0} y2={10} stroke="#ef4444" strokeWidth={1 / scale} />
 
           {racks.map(rack => (
             <RackRect
