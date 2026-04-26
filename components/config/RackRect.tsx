@@ -56,19 +56,27 @@ export function RackRect({ rack, selected, scale, onSelect, onDragEnd, onRotateE
 
   const handleX = cx
   const handleY = cy - d / 2 - 12
-  const rotStart = useRef<{ mx: number; my: number } | null>(null)
+  const groupRef = useRef<SVGGElement>(null)
 
   function handleRotateMouseDown(e: React.MouseEvent) {
     e.stopPropagation()
-    rotStart.current = { mx: e.clientX, my: e.clientY }
 
     function onMove(ev: MouseEvent) {
-      const angle = Math.atan2(ev.clientY - cy, ev.clientX - cx)
+      if (!groupRef.current) return
+      const parent = groupRef.current.parentElement as SVGGraphicsElement | null
+      const ctm = parent?.getScreenCTM()
+      if (!ctm) return
+      const svg = groupRef.current.ownerSVGElement
+      if (!svg) return
+      const svgPt = svg.createSVGPoint()
+      svgPt.x = cx
+      svgPt.y = cy
+      const screenPt = svgPt.matrixTransform(ctm)
+      const angle = Math.atan2(ev.clientY - screenPt.y, ev.clientX - screenPt.x)
       onRotateEnd(angle + Math.PI / 2)
     }
 
     function onUp() {
-      rotStart.current = null
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('mouseup', onUp)
     }
@@ -78,7 +86,7 @@ export function RackRect({ rack, selected, scale, onSelect, onDragEnd, onRotateE
   }
 
   return (
-    <g transform={`rotate(${deg}, ${cx}, ${cy})`}>
+    <g ref={groupRef} transform={`rotate(${deg}, ${cx}, ${cy})`}>
       <rect
         x={cx - w / 2}
         y={cy - d / 2}
